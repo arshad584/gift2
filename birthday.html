@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday | For Someone Special</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --accent: #ff3e88;
+            --accent-glow: rgba(255, 62, 136, 0.4);
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- Custom Cursor --- */
+        #cursor {
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.1s ease;
+        }
+
+        /* --- Background Mesh --- */
+        .mesh-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 30%, #1a0b2e 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, #2e0b1a 0%, transparent 40%);
+            filter: blur(80px);
+            opacity: 0.6;
+        }
+
+        /* --- Smooth Scroll Sections --- */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* --- Chapter 1: The Entrance --- */
+        #entrance {
+            z-index: 100;
+            background: var(--bg-dark);
+            position: fixed;
+            width: 100%;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            padding: 3rem;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 600px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 1.2rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-top: 2rem;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        /* --- Chapter 2: The Reveal --- */
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 10vw, 6rem);
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #fff, var(--accent), #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        /* --- Chapter 3: Memories (Interactive Horizontal) --- */
+        .memories-container {
+            display: flex;
+            gap: 2rem;
+            padding: 2rem;
+        }
+
+        .memory-card {
+            min-width: 300px;
+            height: 400px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            display: flex;
+            align-items: flex-end;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: 0.5s ease;
+        }
+
+        .memory-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-10px);
+        }
+
+        .memory-card img {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+            z-index: -1;
+        }
+
+        /* --- Chapter 4: The Wish (Interactive) --- */
+        .candle-container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .flame {
+            width: 24px;
+            height: 35px;
+            background: #ff7e00;
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 20px #ff7e00;
+            animation: flicker 0.1s infinite alternate;
+        }
+
+        @keyframes flicker {
+            from { transform: translateX(-50%) scale(1); }
+            to { transform: translateX(-50%) scale(1.1); }
+        }
+
+        .candle {
+            width: 30px;
+            height: 100px;
+            background: linear-gradient(to right, #eee, #fff, #eee);
+            border-radius: 5px;
+        }
+
+        /* --- Utility --- */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0.6;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0) translateX(-50%);}
+            40% {transform: translateY(-10px) translateX(-50%);}
+            60% {transform: translateY(-5px) translateX(-50%);}
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <div class="mesh-gradient"></div>
+
+    <!-- Chapter 1: Entrance -->
+    <section id="entrance">
+        <div class="glass-card" id="start-box">
+            <h2 style="margin-bottom: 1rem;">A message arrived...</h2>
+            <p style="color: var(--text-dim);">I built a small piece of the internet just for you today.</p>
+            <button class="btn-primary" onclick="startExperience()">Unlock Message</button>
+        </div>
+    </section>
+
+    <!-- Main Content (Initially Hidden) -->
+    <main id="main-content" class="hidden">
+        
+        <!-- Chapter 2: The Hero -->
+        <section id="hero">
+            <h1 class="reveal-text">Happy Birthday, <br><span class="gradient-text">[NAME]</span></h1>
+            <p class="reveal-text" style="font-size: 1.2rem; color: var(--text-dim); max-width: 500px; text-align: center;">
+                To the person who makes every moment feel like a masterpiece. Today is all about you.
+            </p>
+            <div class="scroll-indicator">Scroll to begin the journey ↓</div>
+        </section>
+
+        <!-- Chapter 3: The Letter -->
+        <section id="message">
+            <div class="glass-card reveal-up">
+                <h3 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 1.5rem;">The "Why" Behind This...</h3>
+                <p style="text-align: left; font-size: 1.1rem; color: #ddd;">
+                    In a world that moves so fast, I wanted to create something that stands still just for a second. 
+                    Working on this made me realize how much joy you bring into my life. <br><br>
+                    You are [Kind / Strong / Hilarious / Beautiful], and the world is significantly better because you're in it. 
+                    I hope this year brings you as much happiness as you give to everyone around you.
+                </p>
+            </div>
+        </section>
+
+        <!-- Chapter 4: Memories -->
+        <section id="memories">
+            <h2 style="margin-bottom: 3rem; font-family: 'Playfair Display', serif;">Our Shared Chapters</h2>
+            <div class="memories-container">
+                <div class="memory-card">
+                    <img src="https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&q=80&w=400" alt="Memory">
+                    <div>
+                        <h4>The Laughs</h4>
+                        <p style="font-size: 0.8rem; color: var(--text-dim);">For every inside joke that only we understand.</p>
+                    </div>
+                </div>
+                <div class="memory-card">
+                    <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&q=80&w=400" alt="Memory">
+                    <div>
+                        <h4>The Support</h4>
+                        <p style="font-size: 0.8rem; color: var(--text-dim);">Thank you for always being my safe place.</p>
+                    </div>
+                </div>
+                <div class="memory-card">
+                    <img src="https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?auto=format&fit=crop&q=80&w=400" alt="Memory">
+                    <div>
+                        <h4>The Future</h4>
+                        <p style="font-size: 0.8rem; color: var(--text-dim);">To many more adventures yet to come.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chapter 5: The Wish -->
+        <section id="wish">
+            <h2 style="margin-bottom: 1rem;">Make a Wish</h2>
+            <p style="margin-bottom: 4rem; color: var(--text-dim);">Click the flame to blow out the candle</p>
+            
+            <div class="candle-container" onclick="blowCandle(this)">
+                <div class="flame" id="main-flame"></div>
+                <div class="candle"></div>
+            </div>
+
+            <div id="final-note" style="margin-top: 3rem; opacity: 0; text-align: center;">
+                <h3 class="gradient-text" style="font-size: 2rem;">May all your dreams come true.</h3>
+                <p style="margin-top: 1rem;">Love, [YOUR NAME]</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Initialize GSAP Plugins
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Custom Cursor Logic
+        const cursor = document.querySelector('#cursor');
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, {
+                x: e.clientX - 10,
+                y: e.clientY - 10,
+                duration: 0.1
+            });
+        });
+
+        // Entrance Logic
+        function startExperience() {
+            gsap.to("#start-box", {
+                y: -50,
+                opacity: 0,
+                duration: 0.8,
+                onComplete: () => {
+                    document.getElementById('entrance').style.display = 'none';
+                    document.getElementById('main-content').classList.remove('hidden');
+                    initAnimations();
+                }
+            });
+        }
+
+        // Animations Logic
+        function initAnimations() {
+            // Hero Text Reveal
+            gsap.from(".reveal-text", {
+                y: 100,
+                opacity: 0,
+                duration: 1.5,
+                stagger: 0.3,
+                ease: "power4.out"
+            });
+
+            // Scroll Triggers for sections
+            gsap.from(".reveal-up", {
+                scrollTrigger: {
+                    trigger: ".reveal-up",
+                    start: "top 80%",
+                },
+                y: 60,
+                opacity: 0,
+                duration: 1,
+                ease: "power3.out"
+            });
+
+            // Memories Stagger
+            gsap.from(".memory-card", {
+                scrollTrigger: {
+                    trigger: ".memories-container",
+                    start: "top 70%",
+                },
+                x: 100,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.2,
+                ease: "power2.out"
+            });
+        }
+
+        // The "Wish" Logic
+        function blowCandle(el) {
+            const flame = document.getElementById('main-flame');
+            
+            // Extinguish flame
+            gsap.to(flame, {
+                scale: 0,
+                opacity: 0,
+                duration: 0.5
+            });
+
+            // Trigger Confetti
+            var duration = 5 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+              return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function() {
+              var timeLeft = animationEnd - Date.now();
+
+              if (timeLeft <= 0) {
+                return clearInterval(interval);
+              }
+
+              var particleCount = 50 * (timeLeft / duration);
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+
+            // Show Final Note
+            gsap.to("#final-note", {
+                opacity: 1,
+                y: -20,
+                duration: 1.5,
+                delay: 0.5
+            });
+        }
+    </script>
+</body>
+</html>
